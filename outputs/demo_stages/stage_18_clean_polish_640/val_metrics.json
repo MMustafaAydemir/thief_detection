@@ -1,0 +1,26 @@
+{
+  "stage": "stage_18_clean_polish_640",
+  "arch": "yolo",
+  "base_weights": "yolo11l.pt",
+  "exported_weights": "weights/stage_18_clean_polish_640.pt",
+  "dataset": "data/dataset_clean/data.yaml",
+  "class_name": "cola",
+  "hyperparams": {
+    "imgsz": 640,
+    "batch": 4,
+    "conf_person": 0.45,
+    "conf_product": 0.4,
+    "single_cls": false
+  },
+  "metrics": {
+    "mAP50": 0.901029,
+    "mAP50-95": 0.773904,
+    "Precision": 0.93796,
+    "Recall": 0.807692
+  },
+  "leakage_check": {
+    "train_valid_overlap": 0,
+    "train_test_video_overlap": 0,
+    "valid_test_video_overlap": 0
+  }
+}

@@ -280,11 +280,11 @@
   {
     "name": "unpaid_exit_cctv",
     "video": "unpaid_exit_cctv.mp4",
-    "alarm": true,
-    "scenario_type": "unpaid_exit",
+    "alarm": false,
+    "scenario_type": "hard_negative",
     "source_url": "https://www.youtube.com/watch?v=HuZf0ppXQDg",
     "source_id": "yt:HuZf0ppXQDg",
-    "title": "Convenience Store CCTV Shoplifter Carrying Drink Past Exit",
+    "title": "Convenience Store CCTV Shopper Carrying Non-Cola White Bottle Past Cooler (hard negative)",
     "width": 848,
     "height": 480,
     "fps": 25.035,
@@ -361,6 +361,94 @@
         [
           180,
           478
+        ]
+      ]
+    }
+  },
+  {
+    "name": "cola_unpaid_exit",
+    "video": "cola_unpaid_exit.mp4",
+    "alarm": true,
+    "scenario_type": "unpaid_exit",
+    "source_url": "https://www.youtube.com/watch?v=A45sjUX7mp0",
+    "source_id": "yt:A45sjUX7mp0",
+    "title": "Person Carrying Red Coca-Cola Can From Vending Machine Past Unpaid Exit",
+    "width": 1280,
+    "height": 720,
+    "fps": 25.0,
+    "frame_count": 130,
+    "duration_sec": 5.2,
+    "rois": {
+      "RAF_ROI": [
+        [
+          75,
+          320
+        ],
+        [
+          500,
+          320
+        ],
+        [
+          500,
+          620
+        ],
+        [
+          75,
+          620
+        ]
+      ],
+      "KASA_MUSTERI_ROI": [
+        [
+          780,
+          420
+        ],
+        [
+          1020,
+          420
+        ],
+        [
+          1020,
+          710
+        ],
+        [
+          780,
+          710
+        ]
+      ],
+      "KASA_EKRAN_ROI": [
+        [
+          1040,
+          260
+        ],
+        [
+          1240,
+          260
+        ],
+        [
+          1240,
+          420
+        ],
+        [
+          1040,
+          420
+        ]
+      ],
+      "CIKIS_ROI": [
+        [
+          0,
+          625
+        ],
+        [
+          80,
+          625
+        ],
+        [
+          80,
+          720
+        ],
+        [
+          0,
+          720
         ]
       ]
     }

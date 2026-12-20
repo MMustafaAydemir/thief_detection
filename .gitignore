@@ -24,6 +24,8 @@ runs/
 *.engine
 weights/*
 !weights/stage_9_scale3x3_freeze10.pt
+!weights/stage_12_sgd640_clean.pt
+!weights/product_best.pt
 
 # Large video files & raw media
 *.mp4

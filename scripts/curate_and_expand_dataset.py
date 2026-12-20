@@ -1425,11 +1425,205 @@ def replace_valid_groupof() -> dict[str, Any]:
     }
 
 
+def fix_valid_gt_defects() -> dict[str, Any]:
+    """Non-destructively replace the 4 visually verified GT-defective valid/ images.
+
+    Enforces SPEC.md Section 3.3 invariants (a)-(e):
+      (a) Zero MD5/dHash/stem/source overlap vs remaining valid/, train/, and test_videos/.
+      (b) IsGroupOf==0, IsDepiction==0, bw*bh>=0.0005, class 0, non-empty/empty labels.
+      (c) Visually verified replacements (2 positives + 2 hard negatives) fixed prior to scoring.
+      (d) Idempotency guard + `gt_defects_fixed: true` in valid_freeze_manifest.json.
+      (e) Runs verify_valid_frozen() + verify_zero_leakage().
+    """
+    val_img_dir = DATA_CLEAN_DIR / "valid" / "images"
+    val_lbl_dir = DATA_CLEAN_DIR / "valid" / "labels"
+    train_img_dir = DATA_CLEAN_DIR / "train" / "images"
+    manifest_path = DATA_CLEAN_DIR / "valid_freeze_manifest.json"
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"Missing frozen manifest: {manifest_path}")
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("gt_defects_fixed") is True:
+        verify_valid_frozen(DATA_CLEAN_DIR)
+        leakage = verify_zero_leakage(DATA_CLEAN_DIR, TEST_HASHES_PATH)
+        return {"already_applied": True, "gt_defects_fixed": True, "leakage_check": leakage}
+
+    defective_files = {
+        "oi_test_hardneg_22aa40cd91b4c259.jpg",
+        "oi_train_cola_valid_1bcc580ad0df7e92.jpg",
+        "nh_test_cola_10608059_756337147755744_1283456693_n.jpg",
+        "target_product_ddg_0083_jpg.rf.58dd9cbe3c324c4d9913c96f946539e9.jpg",
+    }
+
+    kept_records = [r for r in manifest.get("images", []) if r["filename"] not in defective_files]
+    removed = []
+    for fname in sorted(defective_files):
+        img_p = val_img_dir / fname
+        lbl_p = val_lbl_dir / f"{Path(fname).stem}.txt"
+        if img_p.is_file():
+            img_p.unlink()
+            removed.append(fname)
+        if lbl_p.is_file():
+            lbl_p.unlink()
+
+    test_md5s, test_dhashes, test_sources = load_test_leakage_index(TEST_HASHES_PATH)
+    train_md5s: set[str] = set()
+    train_dhashes: list[int] = []
+    train_stems: set[str] = set()
+    for p in train_img_dir.iterdir():
+        if p.is_file() and p.suffix.lower() in IMG_EXTS:
+            hres = hash_image_file(p)
+            if hres:
+                train_md5s.add(hres[0])
+                train_dhashes.append(hres[2])
+            train_stems.add(normalize_stem(p.name))
+
+    valid_md5s: set[str] = set()
+    valid_dhashes: list[int] = []
+    valid_stems: set[str] = set()
+    for p in val_img_dir.iterdir():
+        if p.is_file() and p.suffix.lower() in IMG_EXTS:
+            hres = hash_image_file(p)
+            if hres:
+                valid_md5s.add(hres[0])
+                valid_dhashes.append(hres[2])
+            valid_stems.add(normalize_stem(p.name))
+
+    oi_dir = ensure_openimages_val_and_test()
+    oi_train_csv = oi_dir / "oidv6_train_tincan_beer_juice.csv"
+    oi_single_ids: set[str] = set()
+    if oi_train_csv.is_file():
+        oi_single_map = load_oi_boxes_by_label(
+            oi_train_csv, {"/m/02jnhm"}, exclude_group_of=True, exclude_depiction=True
+        )
+        oi_single_ids = set(oi_single_map.get("/m/02jnhm", {}).keys())
+
+    # 4 visually verified diverse human-GT replacements (2 positive Coca-Cola cans + 2 non-cola HNs)
+    rahul_base = EXTERNAL_DIR / "rahul_coke" / "modelTraining"
+    replacements: list[tuple[str, Path, Path | None, str, bool]] = [
+        (
+            "rahul_valid_cola_coca_cola_s_cans",
+            rahul_base / "data" / "val" / "images" / "Coca-Cola_s_Cans.jpg",
+            rahul_base / "data" / "val" / "labels" / "Coca-Cola_s_Cans.txt",
+            "rahul_coke_val",
+            True,
+        ),
+        (
+            "rahul_valid_cola_depositphotos_79998788",
+            rahul_base / "cokeImg" / "depositphotos_79998788-stock-photo-closeup-of-young-man-holding.jpg",
+            rahul_base / "cokeImg" / "depositphotos_79998788-stock-photo-closeup-of-young-man-holding.txt",
+            "rahul_coke_human_gt",
+            True,
+        ),
+        (
+            "oi_train_hardneg_f3aaa4cce9902cf9",
+            oi_dir / "train_tincan_cache" / "f3aaa4cce9902cf9.jpg",
+            None,
+            "openimages_v7_train_hardneg",
+            False,
+        ),
+        (
+            "oi_train_hardneg_3cef7233584d4608",
+            oi_dir / "train_tincan_cache" / "3cef7233584d4608.jpg",
+            None,
+            "openimages_v7_train_hardneg",
+            False,
+        ),
+    ]
+
+    added = []
+    for stem, src_img, src_lbl, src_tag, is_pos in replacements:
+        if not src_img.is_file():
+            raise FileNotFoundError(f"Missing replacement image: {src_img}")
+        if src_tag.startswith("openimages_v7_train") and oi_single_ids:
+            oi_id = stem.rsplit("_", 1)[-1]
+            if oi_id not in oi_single_ids:
+                raise AssertionError(f"OI image {oi_id} failed IsGroupOf==0/IsDepiction==0 check")
+
+        if is_pos:
+            if src_lbl is None or not src_lbl.is_file():
+                raise FileNotFoundError(f"Missing replacement label: {src_lbl}")
+            raw_lines = src_lbl.read_text(encoding="utf-8").splitlines()
+            yolo_lines, dropped_cls, dropped_tiny = filter_and_remap_yolo_lines(
+                raw_lines, keep_classes={0}, min_area=0.0005
+            )
+            if not yolo_lines or dropped_cls > 0 or dropped_tiny > 0:
+                raise AssertionError(
+                    f"Invalid positive labels for {stem}: kept={len(yolo_lines)}, dropped_cls={dropped_cls}, dropped_tiny={dropped_tiny}"
+                )
+            for ln in yolo_lines:
+                parts = ln.split()
+                assert int(parts[0]) == 0 and (float(parts[3]) * float(parts[4])) >= 0.0005
+        else:
+            yolo_lines = []
+
+        raw = src_img.read_bytes()
+        hres = hash_image_bytes(raw)
+        if hres is None:
+            raise ValueError(f"Unreadable replacement image: {src_img}")
+        md5_h, sha_h, dh, dhf = hres
+        norm = normalize_stem(stem)
+        if is_test_leaked(md5_h, dh, dhf, test_md5s, test_dhashes, stem, test_sources):
+            raise AssertionError(f"Replacement leaked test video: {stem}")
+        if norm in train_stems or overlaps_hash_bank(md5_h, dh, dhf, train_md5s, train_dhashes, max_dist=6):
+            raise AssertionError(f"Replacement overlapped train/: {stem}")
+        if norm in valid_stems or overlaps_hash_bank(md5_h, dh, dhf, valid_md5s, valid_dhashes, max_dist=6):
+            raise AssertionError(f"Replacement overlapped valid/: {stem}")
+
+        dst_img = val_img_dir / f"{stem}.jpg"
+        dst_lbl = val_lbl_dir / f"{stem}.txt"
+        dst_img.write_bytes(raw)
+        dst_lbl.write_text(("\n".join(yolo_lines) + "\n") if yolo_lines else "", encoding="utf-8")
+        valid_md5s.add(md5_h)
+        valid_dhashes.append(dh)
+        valid_stems.add(norm)
+        kept_records.append(
+            {
+                "filename": dst_img.name,
+                "source": src_tag,
+                "category": "positive_cola" if is_pos else "hard_negative",
+                "boxes": len(yolo_lines),
+                "md5": md5_h,
+                "sha256": sha_h,
+                "dhash64": int(dh),
+                "dhash64_hflip": int(dhf),
+            }
+        )
+        added.append({"filename": dst_img.name, "source": src_tag, "boxes": len(yolo_lines)})
+
+    kept_records.sort(key=lambda r: r["filename"])
+    freeze_payload = {
+        "frozen": True,
+        "nc": 1,
+        "names": ["cola"],
+        "is_group_of_filtered": True,
+        "gt_defects_fixed": True,
+        "total_images": len(kept_records),
+        "positive_images": sum(1 for r in kept_records if r["boxes"] > 0),
+        "hard_negative_images": sum(1 for r in kept_records if r["boxes"] == 0),
+        "total_boxes": sum(r["boxes"] for r in kept_records),
+        "images": kept_records,
+    }
+    manifest_path.write_text(json.dumps(freeze_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    verify_valid_frozen(DATA_CLEAN_DIR)
+    leakage = verify_zero_leakage(DATA_CLEAN_DIR, TEST_HASHES_PATH)
+    return {
+        "removed": removed,
+        "added": added,
+        "gt_defects_fixed": True,
+        "total_images": freeze_payload["total_images"],
+        "positive_images": freeze_payload["positive_images"],
+        "hard_negative_images": freeze_payload["hard_negative_images"],
+        "total_boxes": freeze_payload["total_boxes"],
+        "leakage_check": leakage,
+    }
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Curate, freeze valid/, and expand train/ for cola detection.")
     p.add_argument(
         "--mode",
-        choices=("curate_freeze", "expand_stage2", "replace_valid_groupof", "verify"),
+        choices=("curate_freeze", "expand_stage2", "replace_valid_groupof", "fix_valid_gt_defects", "verify"),
         required=True,
         help="Operation mode.",
     )
@@ -1449,6 +1643,9 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(rep, indent=2))
     elif args.mode == "replace_valid_groupof":
         rep = replace_valid_groupof()
+        print(json.dumps(rep, indent=2))
+    elif args.mode == "fix_valid_gt_defects":
+        rep = fix_valid_gt_defects()
         print(json.dumps(rep, indent=2))
     elif args.mode == "verify":
         verify_valid_frozen(DATA_CLEAN_DIR)

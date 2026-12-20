@@ -1,0 +1,49 @@
+# Stage 22 Configuration (From Stage 21 -> Precision Head Polish w/ Glass/CanTops/OI HNs, Freeze 10, Mosaic 0.25)
+
+model_mode: "dual_custom"
+person_model: "yolo11m.pt"
+product_model: "weights/stage_22_s21_precision_polish_640.pt"
+dev_standin_class: "bottle"
+
+# Inference parameters
+imgsz: 640
+conf_person: 0.45
+conf_product: 0.40
+
+# Default ROIs (overridden per test video via data/test_videos/manifest.json)
+rois:
+  RAF_ROI:
+    - [100, 150]
+    - [450, 150]
+    - [450, 600]
+    - [100, 600]
+  KASA_MUSTERI_ROI:
+    - [550, 350]
+    - [850, 350]
+    - [850, 700]
+    - [550, 700]
+  KASA_EKRAN_ROI:
+    - [860, 300]
+    - [1050, 300]
+    - [1050, 480]
+    - [860, 480]
+  CIKIS_ROI:
+    - [1100, 200]
+    - [1280, 200]
+    - [1280, 720]
+    - [1100, 720]
+
+# Finite-State Machine (FSM) defaults
+fsm:
+  pickup_iou_threshold: 0.02
+  pickup_margin_px: 25
+  require_shelf_roi: true
+  stationary_frames: 18
+  stationary_max_drift_px: 15.0
+
+# Payment verification defaults
+payment:
+  hsv_lower: [35, 80, 80]
+  hsv_upper: [85, 255, 255]
+  green_ratio_threshold: 0.15
+  consecutive_frames: 10

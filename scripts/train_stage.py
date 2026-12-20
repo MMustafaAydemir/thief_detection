@@ -54,6 +54,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--project", type=str, default="runs/detect", help="Ultralytics project dir.")
     parser.add_argument("--name", type=str, default=None, help="Run name (defaults to --stage).")
     parser.add_argument("--export-weights", required=True, type=str, help="Destination weights path (e.g. weights/stage_1_clean_single_cls.pt).")
+    parser.add_argument("--metric-select", choices=["fitness", "map50"], default="fitness", help="Checkpoint selection metric (default: fitness).")
     parser.add_argument("--meta-out", type=str, default=None, help="Optional JSON metadata output path.")
     parser.add_argument("--seed", type=int, default=42, help="Random seed (default: 42).")
     return parser
@@ -124,8 +125,24 @@ def train_stage(args: argparse.Namespace) -> dict[str, Any]:
         if args.freeze is not None:
             train_kwargs["freeze"] = args.freeze
 
+        best_map50_state = {"val": -1.0, "path": None}
+        if args.metric_select == "map50":
+            def _on_model_save(trainer):
+                m50 = float(getattr(trainer, "metrics", {}).get("metrics/mAP50(B)", -1.0))
+                last_pt = Path(getattr(trainer, "last", Path(trainer.wdir) / "last.pt"))
+                if m50 > best_map50_state["val"] and last_pt.is_file():
+                    best_map50_state["val"] = m50
+                    dst_m50 = last_pt.parent / "best_map50.pt"
+                    shutil.copy2(last_pt, dst_m50)
+                    best_map50_state["path"] = dst_m50
+                    print(f"[{args.stage}] New best mAP50={m50:.4f} saved -> {dst_m50.name}")
+
+            model.add_callback("on_model_save", _on_model_save)
+
         model.train(**train_kwargs)
         save_dir = Path(getattr(getattr(model, "trainer", None), "save_dir", Path(args.project) / run_name))
+        if args.metric_select == "map50" and best_map50_state["path"] is not None and Path(best_map50_state["path"]).is_file():
+            return Path(best_map50_state["path"])
         best_src = save_dir / "weights" / "best.pt"
         if not best_src.is_file():
             best_src = save_dir / "weights" / "last.pt"

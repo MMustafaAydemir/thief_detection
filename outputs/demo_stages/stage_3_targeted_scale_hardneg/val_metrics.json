@@ -13,10 +13,10 @@
     "single_cls": false
   },
   "metrics": {
-    "mAP50": 0.669039,
-    "mAP50-95": 0.524771,
-    "Precision": 0.814218,
-    "Recall": 0.63682
+    "mAP50": 0.819996,
+    "mAP50-95": 0.657191,
+    "Precision": 0.85075,
+    "Recall": 0.803909
   },
   "leakage_check": {
     "train_valid_overlap": 0,

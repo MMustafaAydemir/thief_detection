@@ -105,19 +105,36 @@ DEFAULT_VIDEO_SPECS: list[VideoSpec] = [
     ),
     VideoSpec(
         name="unpaid_exit_cctv",
-        scenario_type="unpaid_exit",
+        scenario_type="hard_negative",
         source_type="ytdlp",
         source_url="https://www.youtube.com/watch?v=HuZf0ppXQDg",
         source_id="yt:HuZf0ppXQDg",
-        title="Convenience Store CCTV Shoplifter Carrying Drink Past Exit",
+        title="Convenience Store CCTV Shopper Carrying Non-Cola White Bottle Past Cooler (hard negative)",
         start_sec=0.0,
         duration_sec=22.0,
-        expected_alarm=True,
+        expected_alarm=False,
         rois={
             "RAF_ROI": [[0, 20], [250, 20], [250, 470], [0, 470]],
             "KASA_MUSTERI_ROI": [[550, 180], [720, 180], [720, 380], [550, 380]],
             "KASA_EKRAN_ROI": [[725, 180], [830, 180], [830, 280], [725, 280]],
             "CIKIS_ROI": [[180, 330], [480, 330], [480, 478], [180, 478]],
+        },
+    ),
+    VideoSpec(
+        name="cola_unpaid_exit",
+        scenario_type="unpaid_exit",
+        source_type="ytdlp",
+        source_url="https://www.youtube.com/watch?v=A45sjUX7mp0",
+        source_id="yt:A45sjUX7mp0",
+        title="Person Carrying Red Coca-Cola Can From Vending Machine Past Unpaid Exit",
+        start_sec=37.0,
+        duration_sec=5.2,
+        expected_alarm=True,
+        rois={
+            "RAF_ROI": [[75, 320], [500, 320], [500, 620], [75, 620]],
+            "KASA_MUSTERI_ROI": [[780, 420], [1020, 420], [1020, 710], [780, 710]],
+            "KASA_EKRAN_ROI": [[1040, 260], [1240, 260], [1240, 420], [1040, 420]],
+            "CIKIS_ROI": [[0, 625], [80, 625], [80, 720], [0, 720]],
         },
     ),
     VideoSpec(
@@ -318,7 +335,81 @@ def _admission_gate_and_hash(
     return video_meta, hash_entry
 
 
-def acquire_all(out_dir: Path, force: bool = False, verify_only: bool = False) -> None:
+def _precommit_anti_leakage_gate(
+    all_md5s: set[str],
+    all_dhashes: set[int],
+    source_urls: list[str],
+    source_ids: list[str],
+    dataset_clean_dir: Path,
+) -> None:
+    """Assert 0 overlap against dataset_clean/{train,valid} before committing manifest/hashes."""
+    if not dataset_clean_dir.is_dir():
+        return
+
+    img_exts = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
+    unique_test_dh = list(all_dhashes)
+    source_url_set = {u.strip() for u in source_urls if u.strip()}
+    source_id_set = {s.strip() for s in source_ids if s.strip()}
+
+    # Check source_url / source_id metadata if present in valid_freeze_manifest.json or train manifests
+    for manifest_file in dataset_clean_dir.glob("*manifest*.json"):
+        try:
+            mdata = json.loads(manifest_file.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        entries = mdata.get("images", []) if isinstance(mdata, dict) else []
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            s_url = str(entry.get("source_url") or "").strip()
+            s_id = str(entry.get("source_id") or "").strip()
+            if (s_url and s_url in source_url_set) or (s_id and s_id in source_id_set):
+                raise RuntimeError(
+                    f"Pre-commit anti-leakage gate FAILED: source match in {manifest_file}: "
+                    f"url={s_url!r}, id={s_id!r}"
+                )
+
+    checked_images = 0
+    overlaps: list[str] = []
+    for split in ("train", "valid"):
+        img_dir = dataset_clean_dir / split / "images"
+        if not img_dir.is_dir():
+            continue
+        for img_path in sorted(img_dir.iterdir()):
+            if not img_path.is_file() or img_path.suffix.lower() not in img_exts:
+                continue
+            raw = img_path.read_bytes()
+            md5_hex = hashlib.md5(raw).hexdigest()
+            arr = np.frombuffer(raw, dtype=np.uint8)
+            gray = cv2.imdecode(arr, cv2.IMREAD_GRAYSCALE)
+            if gray is None:
+                continue
+            checked_images += 1
+            dh = _compute_dhash64(gray)
+            dh_flip = _compute_dhash64(cv2.flip(gray, 1))
+            if md5_hex in all_md5s or any(
+                (dh ^ td).bit_count() <= 8 or (dh_flip ^ td).bit_count() <= 8
+                for td in unique_test_dh
+            ):
+                overlaps.append(f"{split}/images/{img_path.name}")
+
+    if overlaps:
+        raise RuntimeError(
+            f"Pre-commit anti-leakage gate FAILED ({len(overlaps)} overlapping dataset_clean images): "
+            f"{overlaps[:10]}"
+        )
+    print(
+        f"[anti-leakage] PASS: 0 overlaps across {len(unique_test_dh)} test dHashes "
+        f"({len(all_md5s)} MD5s) vs {checked_images} dataset_clean images."
+    )
+
+
+def acquire_all(
+    out_dir: Path,
+    force: bool = False,
+    verify_only: bool = False,
+    dataset_clean_dir: Path = Path("data/dataset_clean"),
+) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest_entries: list[dict[str, Any]] = []
     hash_videos: list[dict[str, Any]] = []
@@ -354,6 +445,14 @@ def acquire_all(out_dir: Path, force: bool = False, verify_only: bool = False) -
             f"fc={meta['frame_count']} fps={meta['fps']} dur={meta['duration_sec']}s "
             f"expected_alarm={meta['alarm']}"
         )
+
+    _precommit_anti_leakage_gate(
+        all_md5s=all_md5s,
+        all_dhashes=all_dhashes,
+        source_urls=source_urls,
+        source_ids=source_ids,
+        dataset_clean_dir=dataset_clean_dir,
+    )
 
     manifest_path = out_dir / "manifest.json"
     manifest_path.write_text(
@@ -403,13 +502,24 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Only verify existing videos and regenerate manifest.json + leakage_hashes.json.",
     )
+    parser.add_argument(
+        "--dataset-clean-dir",
+        type=str,
+        default="data/dataset_clean",
+        help='Dataset directory checked by pre-commit anti-leakage gate (default: "data/dataset_clean").',
+    )
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    acquire_all(Path(args.out_dir), force=args.force, verify_only=args.verify_only)
+    acquire_all(
+        Path(args.out_dir),
+        force=args.force,
+        verify_only=args.verify_only,
+        dataset_clean_dir=Path(args.dataset_clean_dir),
+    )
     return 0
 
 
