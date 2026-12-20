@@ -1,0 +1,69 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Training runs
+runs/
+
+# Model weights (keep only the best Stage 9 checkpoint under 100 MB limit)
+*.pt
+*.pth
+*.onnx
+*.engine
+weights/*
+!weights/stage_9_scale3x3_freeze10.pt
+
+# Large video files & raw media
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.flv
+*.wmv
+
+# Datasets & external media
+data/dataset/*
+!data/dataset/.gitkeep
+data/dataset_clean/
+data/external_sources/
+data/candidate_unlabeled/
+data/test_videos/*.mp4
+data/test_videos/leakage_hashes.json
+
+# Word report templates & generated docs
+*.docx
+
+# Outputs (keep directory structure, metrics JSONs, and report evidence)
+outputs/*
+!outputs/alarms/
+outputs/alarms/*
+!outputs/alarms/.gitkeep
+!outputs/train_metrics.json
+!outputs/report_evidence_samples.png
+!outputs/report_final_evidence.png
+!outputs/demo_stages/
+outputs/demo_stages/*
+!outputs/demo_stages/configs/
+outputs/demo_stages/configs/*
+!outputs/demo_stages/configs/*.yaml
+!outputs/demo_stages/stage_*/
+outputs/demo_stages/stage_*/*
+!outputs/demo_stages/stage_*/*.json
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,50 @@
+# Perakende Hırsızlık Tespiti (Shoplifting Detection) Konfigürasyonu
+
+# Model modu: "dev_coco" (geliştirme/test için COCO) veya "dual_custom" (özel ürün modeli ile)
+model_mode: "dev_coco"
+person_model: "yolo11m.pt"
+product_model: "yolo11l.pt"  # Özel eğitim sonrası: "weights/best.pt"
+dev_standin_class: "bottle"
+
+# Çıkarım parametreleri
+imgsz: 1024
+conf_person: 0.45
+conf_product: 0.40
+
+# Bölge tanımları (ROIs) - 4 köşeli örnek poligon koordinatları [x, y]
+rois:
+  RAF_ROI:
+    - [100, 150]
+    - [450, 150]
+    - [450, 600]
+    - [100, 600]
+  KASA_MUSTERI_ROI:
+    - [550, 350]
+    - [850, 350]
+    - [850, 700]
+    - [550, 700]
+  KASA_EKRAN_ROI:
+    - [860, 300]
+    - [1050, 300]
+    - [1050, 480]
+    - [860, 480]
+  CIKIS_ROI:
+    - [1100, 200]
+    - [1280, 200]
+    - [1280, 720]
+    - [1100, 720]
+
+# Sonlu Durum Makinesi (FSM) parametreleri
+fsm:
+  pickup_iou_threshold: 0.02
+  pickup_margin_px: 25
+  require_shelf_roi: true
+  stationary_frames: 18
+  stationary_max_drift_px: 15.0
+
+# Ödeme doğrulama (kasa ekranı yeşil onay sinyali) parametreleri
+payment:
+  hsv_lower: [35, 80, 80]
+  hsv_upper: [85, 255, 255]
+  green_ratio_threshold: 0.15
+  consecutive_frames: 10
