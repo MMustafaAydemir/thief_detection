@@ -1,0 +1,23 @@
+{
+  "arch": "yolo",
+  "base_weights": "yolo11l.pt",
+  "exported_weights": "weights/product_best.pt",
+  "dataset": "data/dataset/data.yaml",
+  "class_name": "hedef_urun",
+  "hyperparams": {
+    "epochs": 100,
+    "imgsz": 1024,
+    "batch": 4,
+    "amp": true,
+    "patience": 20,
+    "erasing": 0.25,
+    "hsv_v": 0.4,
+    "scale": 0.5
+  },
+  "metrics": {
+    "mAP50": 0.415854,
+    "mAP50-95": 0.235489,
+    "Precision": 0.532703,
+    "Recall": 0.392405
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "stage": "stage_1_clean_single_cls",
+  "arch": "yolo",
+  "base_weights": "yolo11l.pt",
+  "exported_weights": "weights/stage_1_clean_single_cls.pt",
+  "source_checkpoint": "/home/mustafa/Projeler/thief_detection/runs/detect/runs/detect/stage_1_clean_single_cls/weights/best.pt",
+  "dataset": "data/dataset_clean/data.yaml",
+  "oom_fallback_triggered": false,
+  "hyperparams": {
+    "epochs": 90,
+    "imgsz": 1024,
+    "batch": 4,
+    "workers": 4,
+    "nbs": 64,
+    "amp": true,
+    "cos_lr": true,
+    "patience": 20,
+    "lr0": 0.01,
+    "lrf": 0.01,
+    "mosaic": 1.0,
+    "close_mosaic": 15,
+    "mixup": 0.0,
+    "copy_paste": 0.0,
+    "erasing": 0.25,
+    "hsv_v": 0.4,
+    "hsv_s": 0.7,
+    "scale": 0.5,
+    "degrees": 10.0,
+    "fliplr": 0.5,
+    "single_cls": true
+  }
+}

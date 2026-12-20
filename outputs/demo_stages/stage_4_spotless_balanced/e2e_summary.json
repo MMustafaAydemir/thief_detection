@@ -1,0 +1,142 @@
+{
+  "stage": "stage_4_spotless_balanced",
+  "config_path": "outputs/demo_stages/configs/stage_4_spotless_balanced.yaml",
+  "product_weights": "weights/stage_4_spotless_balanced.pt",
+  "scenario_summary": {
+    "total": 5,
+    "tp": 0,
+    "fp": 0,
+    "fn": 1,
+    "tn": 4,
+    "precision": 0.0,
+    "recall": 0.0,
+    "fpr": 0.0
+  },
+  "videos": [
+    {
+      "name": "cola_shelf_pickup",
+      "scenario_type": "shelf_pickup",
+      "expected_alarm": false,
+      "predicted_alarm": false,
+      "outcome": "TN",
+      "input_video": "data/test_videos/cola_shelf_pickup.mp4",
+      "output_video": "outputs/demo_stages/stage_4_spotless_balanced/cola_shelf_pickup.mp4",
+      "frame_count": 480,
+      "output_frame_count": 480,
+      "fps": 30.0,
+      "frames_with_person": 209,
+      "frames_with_product": 56,
+      "total_product_detections": 57,
+      "mean_product_conf": 0.5663,
+      "max_product_conf": 0.84,
+      "unique_track_ids": 2,
+      "fsm_states_seen": [
+        "IDLE",
+        "CARRYING"
+      ],
+      "carrying_events": 1,
+      "paid_events": 0,
+      "alarm_count": 0
+    },
+    {
+      "name": "cola_in_hand",
+      "scenario_type": "in_hand",
+      "expected_alarm": false,
+      "predicted_alarm": false,
+      "outcome": "TN",
+      "input_video": "data/test_videos/cola_in_hand.mp4",
+      "output_video": "outputs/demo_stages/stage_4_spotless_balanced/cola_in_hand.mp4",
+      "frame_count": 262,
+      "output_frame_count": 262,
+      "fps": 29.97,
+      "frames_with_person": 262,
+      "frames_with_product": 255,
+      "total_product_detections": 255,
+      "mean_product_conf": 0.865,
+      "max_product_conf": 0.89,
+      "unique_track_ids": 1,
+      "fsm_states_seen": [
+        "IDLE",
+        "CARRYING"
+      ],
+      "carrying_events": 1,
+      "paid_events": 0,
+      "alarm_count": 0
+    },
+    {
+      "name": "checkout_paid",
+      "scenario_type": "checkout_paid",
+      "expected_alarm": false,
+      "predicted_alarm": false,
+      "outcome": "TN",
+      "input_video": "data/test_videos/checkout_paid.mp4",
+      "output_video": "outputs/demo_stages/stage_4_spotless_balanced/checkout_paid.mp4",
+      "frame_count": 450,
+      "output_frame_count": 450,
+      "fps": 25.0,
+      "frames_with_person": 392,
+      "frames_with_product": 28,
+      "total_product_detections": 28,
+      "mean_product_conf": 0.6722,
+      "max_product_conf": 0.8566,
+      "unique_track_ids": 19,
+      "fsm_states_seen": [
+        "IDLE",
+        "PAID",
+        "CARRYING"
+      ],
+      "carrying_events": 1,
+      "paid_events": 5,
+      "alarm_count": 0
+    },
+    {
+      "name": "unpaid_exit_cctv",
+      "scenario_type": "unpaid_exit",
+      "expected_alarm": true,
+      "predicted_alarm": false,
+      "outcome": "FN",
+      "input_video": "data/test_videos/unpaid_exit_cctv.mp4",
+      "output_video": "outputs/demo_stages/stage_4_spotless_balanced/unpaid_exit_cctv.mp4",
+      "frame_count": 551,
+      "output_frame_count": 551,
+      "fps": 25.035,
+      "frames_with_person": 551,
+      "frames_with_product": 377,
+      "total_product_detections": 377,
+      "mean_product_conf": 0.531,
+      "max_product_conf": 0.7453,
+      "unique_track_ids": 4,
+      "fsm_states_seen": [
+        "IDLE"
+      ],
+      "carrying_events": 0,
+      "paid_events": 0,
+      "alarm_count": 0
+    },
+    {
+      "name": "hard_neg_juice_cans",
+      "scenario_type": "hard_negative",
+      "expected_alarm": false,
+      "predicted_alarm": false,
+      "outcome": "TN",
+      "input_video": "data/test_videos/hard_neg_juice_cans.mp4",
+      "output_video": "outputs/demo_stages/stage_4_spotless_balanced/hard_neg_juice_cans.mp4",
+      "frame_count": 480,
+      "output_frame_count": 480,
+      "fps": 30.0,
+      "frames_with_person": 413,
+      "frames_with_product": 47,
+      "total_product_detections": 49,
+      "mean_product_conf": 0.5084,
+      "max_product_conf": 0.8703,
+      "unique_track_ids": 12,
+      "fsm_states_seen": [
+        "IDLE",
+        "CARRYING"
+      ],
+      "carrying_events": 2,
+      "paid_events": 0,
+      "alarm_count": 0
+    }
+  ]
+}

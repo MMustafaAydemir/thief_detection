@@ -1,0 +1,456 @@
+[
+  {
+    "name": "cola_shelf_pickup",
+    "video": "cola_shelf_pickup.mp4",
+    "alarm": false,
+    "scenario_type": "shelf_pickup",
+    "source_url": "https://www.youtube.com/watch?v=34L4r7zxiw8",
+    "source_id": "yt:34L4r7zxiw8",
+    "title": "Rotoshelf 90 demo Coke (retail beverage cooler Coca-Cola can pickup)",
+    "width": 360,
+    "height": 626,
+    "fps": 30.0,
+    "frame_count": 480,
+    "duration_sec": 16.0,
+    "rois": {
+      "RAF_ROI": [
+        [
+          85,
+          30
+        ],
+        [
+          320,
+          30
+        ],
+        [
+          320,
+          560
+        ],
+        [
+          85,
+          560
+        ]
+      ],
+      "KASA_MUSTERI_ROI": [
+        [
+          250,
+          420
+        ],
+        [
+          355,
+          420
+        ],
+        [
+          355,
+          620
+        ],
+        [
+          250,
+          620
+        ]
+      ],
+      "KASA_EKRAN_ROI": [
+        [
+          320,
+          200
+        ],
+        [
+          358,
+          200
+        ],
+        [
+          358,
+          300
+        ],
+        [
+          320,
+          300
+        ]
+      ],
+      "CIKIS_ROI": [
+        [
+          310,
+          450
+        ],
+        [
+          358,
+          450
+        ],
+        [
+          358,
+          624
+        ],
+        [
+          310,
+          624
+        ]
+      ]
+    }
+  },
+  {
+    "name": "cola_in_hand",
+    "video": "cola_in_hand.mp4",
+    "alarm": false,
+    "scenario_type": "in_hand",
+    "source_url": "https://www.youtube.com/watch?v=kB_scbUE0h4",
+    "source_id": "yt:kB_scbUE0h4",
+    "title": "Coca-Cola Can Held in Hand (occlusion & in-hand carry)",
+    "width": 960,
+    "height": 720,
+    "fps": 29.97,
+    "frame_count": 262,
+    "duration_sec": 8.742,
+    "rois": {
+      "RAF_ROI": [
+        [
+          280,
+          150
+        ],
+        [
+          580,
+          150
+        ],
+        [
+          580,
+          560
+        ],
+        [
+          280,
+          560
+        ]
+      ],
+      "KASA_MUSTERI_ROI": [
+        [
+          620,
+          400
+        ],
+        [
+          820,
+          400
+        ],
+        [
+          820,
+          710
+        ],
+        [
+          620,
+          710
+        ]
+      ],
+      "KASA_EKRAN_ROI": [
+        [
+          820,
+          250
+        ],
+        [
+          940,
+          250
+        ],
+        [
+          940,
+          400
+        ],
+        [
+          820,
+          400
+        ]
+      ],
+      "CIKIS_ROI": [
+        [
+          840,
+          580
+        ],
+        [
+          958,
+          580
+        ],
+        [
+          958,
+          718
+        ],
+        [
+          840,
+          718
+        ]
+      ]
+    }
+  },
+  {
+    "name": "checkout_paid",
+    "video": "checkout_paid.mp4",
+    "alarm": false,
+    "scenario_type": "checkout_paid",
+    "source_url": "https://www.youtube.com/watch?v=xHd8r8l74nU",
+    "source_id": "yt:xHd8r8l74nU",
+    "title": "Supermarket Cashier Checkout Counter (POS green indicator confirmation)",
+    "width": 1280,
+    "height": 720,
+    "fps": 25.0,
+    "frame_count": 450,
+    "duration_sec": 18.0,
+    "rois": {
+      "RAF_ROI": [
+        [
+          20,
+          150
+        ],
+        [
+          360,
+          150
+        ],
+        [
+          360,
+          680
+        ],
+        [
+          20,
+          680
+        ]
+      ],
+      "KASA_MUSTERI_ROI": [
+        [
+          120,
+          320
+        ],
+        [
+          820,
+          320
+        ],
+        [
+          820,
+          718
+        ],
+        [
+          120,
+          718
+        ]
+      ],
+      "KASA_EKRAN_ROI": [
+        [
+          835,
+          545
+        ],
+        [
+          1075,
+          545
+        ],
+        [
+          1075,
+          635
+        ],
+        [
+          835,
+          635
+        ]
+      ],
+      "CIKIS_ROI": [
+        [
+          1120,
+          200
+        ],
+        [
+          1278,
+          200
+        ],
+        [
+          1278,
+          718
+        ],
+        [
+          1120,
+          718
+        ]
+      ]
+    },
+    "payment": {
+      "hsv_lower": [
+        35,
+        40,
+        80
+      ],
+      "hsv_upper": [
+        85,
+        255,
+        255
+      ],
+      "green_ratio_threshold": 0.025,
+      "consecutive_frames": 10
+    }
+  },
+  {
+    "name": "unpaid_exit_cctv",
+    "video": "unpaid_exit_cctv.mp4",
+    "alarm": true,
+    "scenario_type": "unpaid_exit",
+    "source_url": "https://www.youtube.com/watch?v=HuZf0ppXQDg",
+    "source_id": "yt:HuZf0ppXQDg",
+    "title": "Convenience Store CCTV Shoplifter Carrying Drink Past Exit",
+    "width": 848,
+    "height": 480,
+    "fps": 25.035,
+    "frame_count": 551,
+    "duration_sec": 22.009,
+    "rois": {
+      "RAF_ROI": [
+        [
+          0,
+          20
+        ],
+        [
+          250,
+          20
+        ],
+        [
+          250,
+          470
+        ],
+        [
+          0,
+          470
+        ]
+      ],
+      "KASA_MUSTERI_ROI": [
+        [
+          550,
+          180
+        ],
+        [
+          720,
+          180
+        ],
+        [
+          720,
+          380
+        ],
+        [
+          550,
+          380
+        ]
+      ],
+      "KASA_EKRAN_ROI": [
+        [
+          725,
+          180
+        ],
+        [
+          830,
+          180
+        ],
+        [
+          830,
+          280
+        ],
+        [
+          725,
+          280
+        ]
+      ],
+      "CIKIS_ROI": [
+        [
+          180,
+          330
+        ],
+        [
+          480,
+          330
+        ],
+        [
+          480,
+          478
+        ],
+        [
+          180,
+          478
+        ]
+      ]
+    }
+  },
+  {
+    "name": "hard_neg_juice_cans",
+    "video": "hard_neg_juice_cans.mp4",
+    "alarm": false,
+    "scenario_type": "hard_negative",
+    "source_url": "https://www.youtube.com/watch?v=E6-4s06t3wE",
+    "source_id": "yt:E6-4s06t3wE",
+    "title": "Multi-Product Retail Beverage Cans (non-cola sparkling juice cans)",
+    "width": 1280,
+    "height": 720,
+    "fps": 30.0,
+    "frame_count": 480,
+    "duration_sec": 16.0,
+    "rois": {
+      "RAF_ROI": [
+        [
+          600,
+          100
+        ],
+        [
+          1260,
+          100
+        ],
+        [
+          1260,
+          710
+        ],
+        [
+          600,
+          710
+        ]
+      ],
+      "KASA_MUSTERI_ROI": [
+        [
+          200,
+          300
+        ],
+        [
+          580,
+          300
+        ],
+        [
+          580,
+          700
+        ],
+        [
+          200,
+          700
+        ]
+      ],
+      "KASA_EKRAN_ROI": [
+        [
+          100,
+          50
+        ],
+        [
+          260,
+          50
+        ],
+        [
+          260,
+          180
+        ],
+        [
+          100,
+          180
+        ]
+      ],
+      "CIKIS_ROI": [
+        [
+          1120,
+          560
+        ],
+        [
+          1278,
+          560
+        ],
+        [
+          1278,
+          718
+        ],
+        [
+          1120,
+          718
+        ]
+      ]
+    }
+  }
+]
